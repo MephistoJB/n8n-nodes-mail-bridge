@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2
+
+- Identify source and destination IMAP connections as `n8n-mail-bridge` with the
+  application version, rather than the underlying ImapFlow library. This fixes
+  the reproduced GMX login rejection triggered by the `imapflow` client name.
+- Keep authentication, connection retries and mail transfer behavior unchanged.
+
 ## 1.1.1
 
 - Search for existing reduced copies by their deterministic standard Message-ID.

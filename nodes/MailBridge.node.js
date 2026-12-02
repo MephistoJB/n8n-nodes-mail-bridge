@@ -3,6 +3,10 @@ const { ImapFlow } = require('imapflow');
 const { NodeOperationError } = require('n8n-workflow');
 const { transferMailbox } = require('../lib/transfer');
 const { connectWithRetry } = require('../lib/connection');
+const { version } = require('../package.json');
+
+// Identify the application using ImapFlow, rather than the underlying library.
+const clientInfo = { name: 'n8n-mail-bridge', version };
 
 async function close(client) { if (client?.authenticated) await client.logout().catch(() => undefined); }
 
@@ -36,13 +40,13 @@ class MailBridge {
     let target;
     try {
       source = await connectWithRetry(() => new ImapFlow({ host: sourceCreds.host, port: Number(sourceCreds.port), secure: sourceCreds.secure !== false,
-        auth: { user: sourceCreds.user || sourceCreds.username, pass: sourceCreds.password }, logger: false }));
+        auth: { user: sourceCreds.user || sourceCreds.username, pass: sourceCreds.password }, clientInfo, logger: false }));
       for (let i = 0; i < this.getInputData().length; i++) {
         const destinationMailbox = this.getNodeParameter('destinationMailbox', i, 'INBOX');
         const getTarget = async () => {
           if (!target?.authenticated) {
             target = await connectWithRetry(() => new ImapFlow({ host: 'imap.mail.me.com', port: 993, secure: true,
-              auth: { user: targetCreds.mailAddress || targetCreds.appleId, pass: targetCreds.password }, logger: false }));
+              auth: { user: targetCreds.mailAddress || targetCreds.appleId, pass: targetCreds.password }, clientInfo, logger: false }));
           }
           await target.mailboxOpen(destinationMailbox);
           return target;

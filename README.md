@@ -62,6 +62,11 @@ leave the original in its current source folder for retry.
 
 ## Reliability and output
 
+Both IMAP connections identify this application as `n8n-mail-bridge` with its
+package version using the standard IMAP ID extension. Some providers reject
+authentication when the underlying library name is sent instead. This changes
+the application identification only; it does not change credentials or TLS.
+
 Transient connection failures are retried up to four times with exponential
 backoff. Authentication errors and appends are not blindly retried. One message
 failure does not stop the remaining messages in the selected batch.
