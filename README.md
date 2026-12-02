@@ -76,6 +76,12 @@ The result includes `success`, `transferred`, `deleted`, `offloaded`,
 Partial progress is retained even when a later message fails. Empty source
 mailboxes do not create an iCloud connection.
 
+With n8n's Continue on Error enabled, connection and operation failures return
+`success: false` with the original provider explanation in `error` and `errors`.
+Earlier completed input results are preserved. Without Continue on Error,
+operation failures throw normally. Downstream workflows should inspect `success`
+and record partial failures even when other accounts continue processing.
+
 ## Development and releases
 
 ```sh

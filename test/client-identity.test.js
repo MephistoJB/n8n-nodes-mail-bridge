@@ -36,6 +36,7 @@ function context() {
     getInputData: () => [{ json: {} }],
     getNodeParameter: (name, index, fallback) => fallback,
     getNode: () => ({ name: 'Mail Bridge' }),
+    continueOnFail: () => false,
   };
 }
 
@@ -84,4 +85,46 @@ test('an authentication rejection retains the server explanation and performs no
   const node = nodeWithDependencies(Client, () => assert.fail('Transfer after rejected authentication'));
   await assert.rejects(node.execute.call(context()), /authentication failed/);
   assert.equal(attempts, 1);
+});
+
+test('continue-on-error returns the provider explanation for each input without transferring', async () => {
+  class Client {
+    async connect() { throw Object.assign(new Error('Command failed'), { responseText: 'authentication failed' }); }
+    close() {}
+  }
+  const node = nodeWithDependencies(Client, () => assert.fail('Transfer after rejected authentication'));
+  const ctx = { ...context(), continueOnFail: () => true,
+    getInputData: () => [{ json: {} }, { json: {} }] };
+  const [results] = await node.execute.call(ctx);
+  assert.equal(results.length, 2);
+  for (let i = 0; i < results.length; i++) {
+    assert.equal(results[i].json.success, false);
+    assert.equal(results[i].json.error, 'authentication failed');
+    assert.equal(results[i].json.errors[0].message, 'authentication failed');
+    assert.equal(results[i].json.transferred, 0);
+    assert.equal(results[i].pairedItem.item, i);
+  }
+});
+
+test('continue-on-error preserves earlier input results and closes authenticated clients', async () => {
+  let closed = 0, transfers = 0;
+  class Client {
+    async connect() { this.authenticated = true; }
+    async logout() { this.authenticated = false; closed++; }
+  }
+  const node = nodeWithDependencies(Client, async () => {
+    if (++transfers === 2) throw new Error('Second input failed');
+    return { success: true, transferred: 3 };
+  });
+  const ctx = { ...context(), continueOnFail: () => true,
+    getInputData: () => [{ json: {} }, { json: {} }, { json: {} }] };
+  const [results] = await node.execute.call(ctx);
+  assert.equal(results.length, 3);
+  assert.equal(results[0].json.success, true);
+  assert.equal(results[0].json.transferred, 3);
+  assert.equal(results[1].json.error, 'Second input failed');
+  assert.equal(results[2].json.error, 'Second input failed');
+  assert.equal(results[1].pairedItem.item, 1);
+  assert.equal(results[2].pairedItem.item, 2);
+  assert.equal(closed, 1);
 });
