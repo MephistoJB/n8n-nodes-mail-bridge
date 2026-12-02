@@ -64,7 +64,18 @@ class MailBridge {
         results.push({ json: result });
       }
       return [results];
-    } catch (error) { throw new NodeOperationError(this.getNode(), String(error.responseText || error.message)); }
+    } catch (error) {
+      const message = String(error.responseText || error.message);
+      if (!this.continueOnFail()) throw new NodeOperationError(this.getNode(), message);
+      // n8n's outer exception handler otherwise forwards the input unchanged,
+      // losing the provider error before downstream logging can inspect it.
+      const inputs = this.getInputData();
+      for (let i = results.length; i < inputs.length; i++) {
+        results.push({ json: { success: false, transferred: 0, deleted: 0,
+          error: message, errors: [{ message }] }, pairedItem: { item: i } });
+      }
+      return [results];
+    }
     finally { await close(target); await close(source); }
   }
 }

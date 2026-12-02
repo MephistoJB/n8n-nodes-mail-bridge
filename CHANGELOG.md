@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3
+
+- Return explicit failed results containing the provider error when n8n is
+  configured to continue after an operation error. Its outer exception handler
+  otherwise forwards unchanged input and discards the error from downstream data.
+- Preserve completed input results, input pairing and connection cleanup when a
+  later input fails. Stop-on-error behavior still throws the provider explanation.
+
 ## 1.1.2
 
 - Identify source and destination IMAP connections as `n8n-mail-bridge` with the
