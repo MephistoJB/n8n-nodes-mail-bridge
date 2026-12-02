@@ -15,7 +15,7 @@ function nodeWithDependencies(ImapFlow, transferMailbox) {
     } },
     '../lib/transfer': { transferMailbox },
     '../lib/connection': require('../lib/connection'),
-    '../package.json': { version },
+    '../package.json': require('../package.json'),
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../nodes/MailBridge.node.js'), 'utf8'), {
     module, require(name) {
@@ -48,6 +48,8 @@ test('source and destination identify the application and retain credentials and
       // Reproduce a provider rejecting the generic underlying library identity.
       assert.equal(this.options.clientInfo.name, 'n8n-mail-bridge');
       assert.equal(this.options.clientInfo.version, version);
+      assert.equal(this.options.clientInfo.vendor, 'MephistoJB');
+      assert.equal(this.options.clientInfo['support-url'], 'https://github.com/MephistoJB/n8n-nodes-mail-bridge/issues');
       this.authenticated = true;
     }
     async mailboxOpen(mailbox) { this.mailbox = mailbox; }

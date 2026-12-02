@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.4
+
+- Supply the complete application IMAP identity, including its publisher and
+  support URL. Mixing Mail Bridge's version with ImapFlow's default publisher and
+  support URL can still cause GMX to reject otherwise valid authentication.
+- Extend source/destination regression checks to require the complete application
+  identity. The exact 1.1.4 identity was verified against GMX with a read-only login.
+
 ## 1.1.3
 
 - Return explicit failed results containing the provider error when n8n is
