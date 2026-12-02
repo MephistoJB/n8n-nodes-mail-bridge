@@ -63,7 +63,9 @@ leave the original in its current source folder for retry.
 ## Reliability and output
 
 Both IMAP connections identify this application as `n8n-mail-bridge` with its
-package version using the standard IMAP ID extension. Some providers reject
+package version, publisher and project support URL using the standard IMAP ID
+extension. All these fields describe the application together, so its version is
+not mixed with the underlying library's publisher or support URL. Some providers reject
 authentication when the underlying library name is sent instead. This changes
 the application identification only; it does not change credentials or TLS.
 

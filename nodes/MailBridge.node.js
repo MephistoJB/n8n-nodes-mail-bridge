@@ -3,10 +3,10 @@ const { ImapFlow } = require('imapflow');
 const { NodeOperationError } = require('n8n-workflow');
 const { transferMailbox } = require('../lib/transfer');
 const { connectWithRetry } = require('../lib/connection');
-const { version } = require('../package.json');
+const { version, bugs } = require('../package.json');
 
 // Identify the application using ImapFlow, rather than the underlying library.
-const clientInfo = { name: 'n8n-mail-bridge', version };
+const clientInfo = { name: 'n8n-mail-bridge', version, vendor: 'MephistoJB', 'support-url': bugs.url };
 
 async function close(client) { if (client?.authenticated) await client.logout().catch(() => undefined); }
 
